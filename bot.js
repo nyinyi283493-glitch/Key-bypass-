@@ -6,8 +6,6 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
 
-const keys = new Set();
-
 const commands = [
   new SlashCommandBuilder()
     .setName('generate')
@@ -15,7 +13,7 @@ const commands = [
 
   new SlashCommandBuilder()
     .setName('redeem')
-    .setDescription('Redeem your key')
+    .setDescription('Redeem a key')
     .addStringOption(option =>
       option.setName('key')
         .setDescription('Enter your key')
@@ -24,11 +22,30 @@ const commands = [
 
   new SlashCommandBuilder()
     .setName('check')
-    .setDescription('Check your key')
+    .setDescription('Check key system')
 ];
 
-client.once('ready', () => {
-  console.log(`Bot online: ${client.user.tag}`);
+const keys = new Set();
+
+client.once('ready', async () => {
+  console.log(`Online: ${client.user.tag}`);
+
+  const rest = new REST({ version: '10' })
+    .setToken(process.env.DISCORD_TOKEN);
+
+  try {
+    await rest.put(
+      Routes.applicationGuildCommands(
+        process.env.CLIENT_ID,
+        process.env.GUILD_ID
+      ),
+      { body: commands.map(command => command.toJSON()) }
+    );
+
+    console.log('Commands registered!');
+  } catch (error) {
+    console.error(error);
+  }
 });
 
 client.on('interactionCreate', async interaction => {
@@ -68,4 +85,3 @@ client.on('interactionCreate', async interaction => {
 });
 
 client.login(process.env.DISCORD_TOKEN);
-
